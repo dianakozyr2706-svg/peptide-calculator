@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор разведения пептидов</title>
+  <style>
+    :root {
+      --bg: #f4f8fb;
+      --panel: #ffffff;
+      --ink: #101a28;
+      --muted: #617083;
+      --line: #d8e4ef;
+      --accent: #1769c2;
+      --accent-dark: #0d4f94;
+      --accent-soft: #e3f1ff;
+      --blue: #1f7db5;
+      --amber: #2470a8;
+      --rose: #b04444;
+      --shadow: 0 18px 54px rgba(18, 50, 86, 0.14);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(130deg, rgba(23, 105, 194, 0.14), transparent 38%),
+        linear-gradient(310deg, rgba(27, 151, 178, 0.12), transparent 42%),
+        var(--bg);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+      gap: 28px;
+      align-items: end;
+      padding: 26px 0 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--accent-dark);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(23, 105, 194, 0.13);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(34px, 6vw, 68px);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .notice {
+      border: 1px solid rgba(36, 112, 168, 0.22);
+      background: #eaf5ff;
+      color: #17446c;
+      border-radius: var(--radius);
+      padding: 16px;
+      line-height: 1.45;
+      box-shadow: 0 10px 30px rgba(18, 75, 122, 0.08);
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(330px, 420px);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(216, 228, 239, 0.96);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel {
+      padding: 22px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      color: #243348;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .control {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfa;
+      color: var(--ink);
+      padding: 12px 13px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+    }
+
+    .control:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(23, 105, 194, 0.14);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 4px;
+    }
+
+    .chip,
+    .icon-button,
+    .primary-button {
+      border: 0;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: transform 140ms ease, background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .chip {
+      min-height: 38px;
+      padding: 8px 12px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .chip:hover,
+    .icon-button:hover,
+    .primary-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .results-panel {
+      position: sticky;
+      top: 18px;
+      overflow: hidden;
+    }
+
+    .result-head {
+      padding: 22px 22px 18px;
+      background: #0e2f57;
+      color: #ffffff;
+    }
+
+    .result-head p {
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.4;
+    }
+
+    .result-main {
+      display: grid;
+      gap: 12px;
+      padding: 18px 22px 22px;
+    }
+
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfa;
+    }
+
+    .metric strong {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .metric span {
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 800;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .metric.highlight {
+      border-color: rgba(23, 105, 194, 0.26);
+      background: #edf6ff;
+    }
+
+    .metric.highlight span {
+      color: var(--accent-dark);
+      font-size: 30px;
+    }
+
+    .syringe {
+      padding: 18px 22px 8px;
+    }
+
+    .syringe-track {
+      position: relative;
+      height: 56px;
+      border: 2px solid #9db7cf;
+      border-radius: var(--radius);
+      background:
+        repeating-linear-gradient(90deg, transparent 0 9%, rgba(16, 26, 40, 0.18) 9% 9.5%, transparent 9.5% 10%),
+        #f8fbf7;
+      overflow: hidden;
+    }
+
+    .syringe-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(23, 105, 194, 0.30), rgba(27, 151, 178, 0.28));
+      transition: width 180ms ease;
+    }
+
+    .syringe-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 48px;
+      gap: 10px;
+      padding: 0 22px 22px;
+    }
+
+    .primary-button {
+      min-height: 48px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .primary-button:focus,
+    .icon-button:focus,
+    .chip:focus {
+      outline: 0;
+      box-shadow: 0 0 0 4px rgba(23, 105, 194, 0.18);
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--accent-dark);
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--rose);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .formula {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: #eef6fb;
+      color: #244964;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .calculator {
+        grid-template-columns: 1fr;
+      }
+
+      .results-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      .hero {
+        gap: 18px;
+        padding-top: 12px;
+      }
+
+      .lead {
+        font-size: 16px;
+      }
+
+      .form-panel,
+      .result-head,
+      .result-main,
+      .syringe,
+      .actions {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        grid-template-columns: 1fr;
+      }
+
+      .metric span {
+        text-align: left;
+      }
+    }
+
+    .page {
+      width: min(1440px, calc(100% - 40px));
+      min-height: calc(100vh - 40px);
+      padding: 20px 0;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 300px minmax(360px, 1fr) 390px;
+      min-height: calc(100vh - 40px);
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid rgba(219, 227, 239, 0.9);
+      border-radius: 28px;
+      box-shadow: 0 18px 60px rgba(25, 35, 55, 0.14);
+    }
+
+    .leftbar {
+      background: #f7f9fc;
+      border-right: 1px solid var(--line);
+      padding: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2378ff, #52a1ff);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      margin: 0 0 3px;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .brand p,
+    .side-card p,
+    .workspace-title p,
+    .result-head p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .search-pill {
+      width: 100%;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--muted);
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .side-card {
+      border: 1px solid transparent;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at top right, rgba(82, 161, 255, 0.42), transparent 38%),
+        linear-gradient(135deg, #2378ff, #0f5fd8);
+      color: #ffffff;
+      padding: 14px;
+      box-shadow: 0 14px 34px rgba(35, 120, 255, 0.20);
+    }
+
+    .side-card.active {
+      border-color: rgba(255, 255, 255, 0.32);
+      background:
+        radial-gradient(circle at top right, rgba(126, 190, 255, 0.50), transparent 38%),
+        linear-gradient(135deg, #0f5fd8, #2378ff);
+      box-shadow: 0 18px 38px rgba(35, 120, 255, 0.28);
+    }
+
+    .side-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .side-card p {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .side-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .side-kpi {
+      border-radius: 16px;
+      background: #edf3ff;
+      color: var(--accent-dark);
+      padding: 12px;
+    }
+
+    .side-kpi span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .side-kpi b {
+      font-size: 18px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background: #e9eef5;
+    }
+
+    .workspace-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.84);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .workspace-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .workspace-body {
+      display: grid;
+      align-content: start;
+      gap: 18px;
+      padding: 20px;
+      overflow: auto;
+    }
+
+    .hero {
+      display: block;
+      padding: 0;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #edf3ff;
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      display: none;
+    }
+
+    h1 {
+      max-width: 780px;
+      font-size: clamp(32px, 4vw, 54px);
+      line-height: 1.03;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin-top: 14px;
+      font-size: 16px;
+    }
+
+    .calculator {
+      display: block;
+    }
+
+    .panel {
+      border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(24, 33, 47, 0.06);
+    }
+
+    .form-panel {
+      padding: 20px;
+    }
+
+    .panel-title {
+      margin-bottom: 20px;
+    }
+
+    .panel-title h2 {
+      font-size: 22px;
+    }
+
+    .grid {
+      gap: 14px;
+    }
+
+    .field {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fbfcfe;
+    }
+
+    .control {
+      min-height: 52px;
+      border-color: #d5dfec;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #18212f;
+    }
+
+    .control:focus {
+      box-shadow: 0 0 0 4px rgba(35, 120, 255, 0.08);
+    }
+
+    .chip,
+    .primary-button,
+    .icon-button {
+      border-radius: 14px;
+    }
+
+    .chip {
+      min-height: 42px;
+      padding: 10px 14px;
+      background: #edf3ff;
+      color: var(--accent-dark);
+      font-size: 14px;
+    }
+
+    .formula,
+    .notice {
+      border-radius: 18px;
+      box-shadow: none;
+    }
+
+    .formula {
+      border: 1px solid #dce5f2;
+      background: #f5f8fd;
+      color: #24405d;
+    }
+
+    .notice {
+      border-color: #dce5f2;
+      background: #ffffff;
+      color: #24405d;
+    }
+
+    .results-panel {
+      position: static;
+      display: grid;
+      align-content: start;
+      height: 100%;
+      overflow: auto;
+      border: 0;
+      border-left: 1px solid var(--line);
+      border-radius: 0;
+      box-shadow: none;
+      background: #fbfcfe;
+    }
+
+    .result-head {
+      padding: 22px;
+      background:
+        radial-gradient(circle at top right, rgba(82, 161, 255, 0.36), transparent 36%),
+        linear-gradient(135deg, #1258ca, #2378ff);
+      color: #ffffff;
+    }
+
+    .result-head h2 {
+      font-size: 28px;
+    }
+
+    .result-head p {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 14px;
+    }
+
+    .syringe {
+      padding: 22px 22px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .syringe-track {
+      height: 64px;
+      border-color: #d5dfec;
+      border-radius: 18px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 9%, rgba(24, 33, 47, 0.18) 9% 9.5%, transparent 9.5% 10%),
+        #f5f8fd;
+    }
+
+    .syringe-fill {
+      background: linear-gradient(90deg, rgba(35, 120, 255, 0.34), rgba(82, 161, 255, 0.50));
+    }
+
+    .result-main {
+      gap: 10px;
+      padding: 20px 22px;
+    }
+
+    .metric {
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(24, 33, 47, 0.05);
+    }
+
+    .metric.highlight {
+      background: #edf3ff;
+      border-color: rgba(35, 120, 255, 0.22);
+    }
+
+    .metric.highlight span {
+      color: #1258ca;
+    }
+
+    .actions {
+      padding: 0 22px 22px;
+    }
+
+    .primary-button {
+      background: #2378ff;
+      box-shadow: 0 10px 24px rgba(35, 120, 255, 0.20);
+    }
+
+    .message {
+      min-height: 24px;
+      color: var(--rose);
+    }
+
+    @media (max-width: 1180px) {
+      .app-shell {
+        grid-template-columns: 260px minmax(360px, 1fr);
+      }
+
+      .results-panel {
+        grid-column: 1 / -1;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 0;
+      }
+
+      .page {
+        width: 100%;
+        min-height: 100vh;
+        padding: 0;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        grid-template-columns: 1fr;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .leftbar {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .side-stack {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .side-card {
+        min-height: 118px;
+      }
+
+      .workspace-top {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .side-stack,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace-body,
+      .form-panel,
+      .result-head,
+      .result-main,
+      .syringe,
+      .actions {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .field {
+        padding: 12px;
+      }
+
+      .metric {
+        grid-template-columns: 1fr;
+      }
+
+      .metric span {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="app-shell">
+      <aside class="leftbar" aria-label="Информация о калькуляторе">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">PC</div>
+          <div>
+            <h1>Peptide Calc</h1>
+          </div>
+        </div>
+
+        <div class="search-pill">Калькулятор разведения</div>
+
+        <div class="side-stack">
+          <div class="side-card active">
+            <strong>Быстрый расчет</strong>
+            <p>Показывает объем дозы, деления шприца и концентрацию раствора.</p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="workspace" aria-label="Рабочая область">
+        <div class="workspace-top">
+          <div class="workspace-title">
+            <h2>Калькулятор пептидов</h2>
+            <p>Расчет обновляется сразу после изменения параметров.</p>
+          </div>
+          <div class="toolbar">
+            <button class="chip" type="button" id="reset-button">Сброс</button>
+          </div>
+        </div>
+
+        <div class="workspace-body">
+          <section class="hero" aria-labelledby="page-title">
+            <div class="eyebrow">точный расчет по введенным данным</div>
+            <h1 id="page-title">Калькулятор разведения пептидов</h1>
+            <p class="lead">Введите количество вещества во флаконе, объем добавленной воды и нужную дозу. Калькулятор пересчитает концентрацию, объем набора в шприце, деления и примерное число доз.</p>
+          </section>
+
+          <section class="notice">
+            Инструмент считает только математику разведения и не подбирает схему приема. Дозировки, совместимость и способ применения нужно сверять с инструкцией и профильным специалистом.
+          </section>
+
+          <section class="calculator" aria-label="Калькулятор">
+            <form class="panel form-panel" id="calculator-form">
+              <div class="panel-title">
+                <h2>Параметры</h2>
+              </div>
+
+              <div class="grid">
+                <div class="field">
+                  <label for="syringe-volume">Объем шприца</label>
+                  <select class="control" id="syringe-volume" name="syringe-volume">
+                    <option value="1">1 мл</option>
+                    <option value="0.5">0,5 мл</option>
+                    <option value="0.3">0,3 мл</option>
+                  </select>
+                  <div class="hint">Используется для пересчета делений.</div>
+                </div>
+
+                <div class="field">
+                  <label for="syringe-units">Делений на шприце</label>
+                  <select class="control" id="syringe-units" name="syringe-units">
+                    <option value="100">100 делений</option>
+                    <option value="50">50 делений</option>
+                    <option value="30">30 делений</option>
+                    <option value="10">10 делений</option>
+                  </select>
+                  <div class="hint">Например, U-100: 100 делений на 1 мл.</div>
+                </div>
+
+                <div class="field">
+                  <label for="peptide-mg">Вещество во флаконе, мг</label>
+                  <input class="control" id="peptide-mg" name="peptide-mg" type="number" inputmode="decimal" min="0.01" step="0.01" value="5">
+                  <div class="hint">5 мг = 5000 мкг.</div>
+                </div>
+
+                <div class="field">
+                  <label for="water-ml">Вода для разведения, мл</label>
+                  <input class="control" id="water-ml" name="water-ml" type="number" inputmode="decimal" min="0.01" step="0.01" value="2">
+                  <div class="hint">Итоговый объем раствора.</div>
+                </div>
+
+                <div class="field">
+                  <label for="dose-mcg">Разовая доза, мкг</label>
+                  <input class="control" id="dose-mcg" name="dose-mcg" type="number" inputmode="decimal" min="1" step="1" value="250">
+                  <div class="hint">Нужное количество вещества за один набор.</div>
+                </div>
+
+                <div class="field">
+                  <label for="rounding">Округлять деления до</label>
+                  <select class="control" id="rounding" name="rounding">
+                    <option value="0.1">0,1 деления</option>
+                    <option value="0.5">0,5 деления</option>
+                    <option value="1">1 деления</option>
+                  </select>
+                  <div class="hint">Помогает читать шкалу шприца.</div>
+                </div>
+              </div>
+
+              <div class="presets" aria-label="Быстрые пресеты">
+                <button class="chip" type="button" data-preset="5,2,250">5 мг + 2 мл</button>
+                <button class="chip" type="button" data-preset="10,2,500">10 мг + 2 мл</button>
+                <button class="chip" type="button" data-preset="5,1,100">5 мг + 1 мл</button>
+                <button class="chip" type="button" data-preset="2,1,100">2 мг + 1 мл</button>
+              </div>
+
+              <div class="formula">
+                Формула: концентрация = мг во флаконе x 1000 / мл воды. Объем дозы = нужная доза / концентрация. Деления = объем дозы / объем шприца x делений на шприце.
+              </div>
+
+              <div class="message" id="message" role="status" aria-live="polite"></div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <aside class="panel results-panel" aria-label="Результат расчета">
+        <div class="result-head">
+          <h2>Результат</h2>
+          <p id="result-summary">Наберите 10 делений, чтобы получить 250 мкг.</p>
+        </div>
+
+        <div class="syringe" aria-hidden="true">
+          <div class="syringe-track">
+            <div class="syringe-fill" id="syringe-fill"></div>
+          </div>
+          <div class="syringe-label">
+            <span>0</span>
+            <span id="syringe-end">100 делений</span>
+          </div>
+        </div>
+
+        <div class="result-main">
+          <div class="metric highlight">
+            <strong>Набрать в шприц</strong>
+            <span id="result-units">10 дел.</span>
+          </div>
+          <div class="metric">
+            <strong>Объем одной дозы</strong>
+            <span id="result-volume">0,10 мл</span>
+          </div>
+          <div class="metric">
+            <strong>Концентрация</strong>
+            <span id="result-concentration">2500 мкг/мл</span>
+          </div>
+          <div class="metric">
+            <strong>В одном делении</strong>
+            <span id="result-per-unit">25 мкг</span>
+          </div>
+          <div class="metric">
+            <strong>Всего доз во флаконе</strong>
+            <span id="result-doses">20</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary-button" type="button" id="copy-button">Скопировать расчет</button>
+          <button class="icon-button" type="button" id="print-button" aria-label="Печать" title="Печать">
+            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+              <path fill="currentColor" d="M7 3h10v5H7V3Zm-2 7h14a3 3 0 0 1 3 3v5h-4v3H6v-3H2v-5a3 3 0 0 1 3-3Zm3 9h8v-5H8v5Zm11-5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("calculator-form");
+    const fields = {
+      syringeVolume: document.getElementById("syringe-volume"),
+      syringeUnits: document.getElementById("syringe-units"),
+      peptideMg: document.getElementById("peptide-mg"),
+      waterMl: document.getElementById("water-ml"),
+      doseMcg: document.getElementById("dose-mcg"),
+      rounding: document.getElementById("rounding")
+    };
+
+    const output = {
+      summary: document.getElementById("result-summary"),
+      units: document.getElementById("result-units"),
+      volume: document.getElementById("result-volume"),
+      concentration: document.getElementById("result-concentration"),
+      perUnit: document.getElementById("result-per-unit"),
+      doses: document.getElementById("result-doses"),
+      syringeFill: document.getElementById("syringe-fill"),
+      syringeEnd: document.getElementById("syringe-end"),
+      message: document.getElementById("message")
+    };
+
+    const defaults = {
+      syringeVolume: "1",
+      syringeUnits: "100",
+      peptideMg: "5",
+      waterMl: "2",
+      doseMcg: "250",
+      rounding: "0.1"
+    };
+
+    function toNumber(control) {
+      return Number(String(control.value).replace(",", "."));
+    }
+
+    function formatNumber(value, maxDigits = 2) {
+      if (!Number.isFinite(value)) return "0";
+      return new Intl.NumberFormat("ru-RU", {
+        maximumFractionDigits: maxDigits,
+        minimumFractionDigits: value < 10 && value % 1 !== 0 ? 1 : 0
+      }).format(value);
+    }
+
+    function roundTo(value, step) {
+      return Math.round(value / step) * step;
+    }
+
+    function getCalculation() {
+      const syringeVolume = toNumber(fields.syringeVolume);
+      const syringeUnits = toNumber(fields.syringeUnits);
+      const peptideMg = toNumber(fields.peptideMg);
+      const waterMl = toNumber(fields.waterMl);
+      const doseMcg = toNumber(fields.doseMcg);
+      const rounding = toNumber(fields.rounding);
+
+      const values = [syringeVolume, syringeUnits, peptideMg, waterMl, doseMcg, rounding];
+      if (values.some((value) => !Number.isFinite(value) || value <= 0)) {
+        return { error: "Заполните все поля положительными числами." };
+      }
+
+      const totalMcg = peptideMg * 1000;
+      const concentration = totalMcg / waterMl;
+      const doseVolume = doseMcg / concentration;
+      const rawUnits = doseVolume / syringeVolume * syringeUnits;
+      const roundedUnits = roundTo(rawUnits, rounding);
+      const perUnit = concentration * syringeVolume / syringeUnits;
+      const doses = totalMcg / doseMcg;
+
+      if (doseVolume > syringeVolume) {
+        return {
+          error: "Разовая доза больше объема выбранного шприца. Уменьшите дозу, увеличьте объем разведения или выберите другой шприц.",
+          concentration,
+          doseVolume,
+          roundedUnits,
+          perUnit,
+          doses,
+          syringeUnits
+        };
+      }
+
+      return { concentration, doseVolume, rawUnits, roundedUnits, perUnit, doses, syringeUnits };
+    }
+
+    function render() {
+      const result = getCalculation();
+      const fillPercent = Math.max(0, Math.min(100, (result.roundedUnits || 0) / (result.syringeUnits || 100) * 100));
+
+      output.syringeFill.style.width = `${fillPercent}%`;
+      output.syringeEnd.textContent = `${formatNumber(result.syringeUnits || toNumber(fields.syringeUnits), 1)} делений`;
+
+      if (result.error) {
+        output.message.textContent = result.error;
+      } else {
+        output.message.textContent = "";
+      }
+
+      output.units.textContent = `${formatNumber(result.roundedUnits || 0, 1)} дел.`;
+      output.volume.textContent = `${formatNumber(result.doseVolume || 0, 3)} мл`;
+      output.concentration.textContent = `${formatNumber(result.concentration || 0, 1)} мкг/мл`;
+      output.perUnit.textContent = `${formatNumber(result.perUnit || 0, 2)} мкг`;
+      output.doses.textContent = formatNumber(result.doses || 0, 1);
+
+      output.summary.textContent = result.error
+        ? "Проверьте параметры: расчет вне удобного диапазона."
+        : `Наберите ${formatNumber(result.roundedUnits, 1)} делений, чтобы получить ${formatNumber(toNumber(fields.doseMcg), 1)} мкг.`;
+    }
+
+    function setPreset(peptideMg, waterMl, doseMcg) {
+      fields.peptideMg.value = peptideMg;
+      fields.waterMl.value = waterMl;
+      fields.doseMcg.value = doseMcg;
+      render();
+    }
+
+    function copyResult() {
+      const result = getCalculation();
+      const text = [
+        "Калькулятор разведения пептидов",
+        `Вещество: ${formatNumber(toNumber(fields.peptideMg), 2)} мг`,
+        `Вода: ${formatNumber(toNumber(fields.waterMl), 2)} мл`,
+        `Разовая доза: ${formatNumber(toNumber(fields.doseMcg), 1)} мкг`,
+        `Концентрация: ${formatNumber(result.concentration || 0, 1)} мкг/мл`,
+        `Объем дозы: ${formatNumber(result.doseVolume || 0, 3)} мл`,
+        `Набрать: ${formatNumber(result.roundedUnits || 0, 1)} делений`,
+        `Всего доз: ${formatNumber(result.doses || 0, 1)}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        output.message.style.color = "var(--accent-dark)";
+        output.message.textContent = "Расчет скопирован.";
+        window.setTimeout(() => {
+          output.message.style.color = "var(--rose)";
+          render();
+        }, 1600);
+      }).catch(() => {
+        output.message.textContent = "Не удалось скопировать автоматически.";
+      });
+    }
+
+    form.addEventListener("input", render);
+    form.addEventListener("change", render);
+
+    document.querySelectorAll("[data-preset]").forEach((button) => {
+      button.addEventListener("click", () => {
+        setPreset(...button.dataset.preset.split(","));
+      });
+    });
+
+    document.getElementById("reset-button").addEventListener("click", () => {
+      Object.entries(defaults).forEach(([key, value]) => {
+        fields[key].value = value;
+      });
+      render();
+    });
+
+    document.getElementById("copy-button").addEventListener("click", copyResult);
+    document.getElementById("print-button").addEventListener("click", () => window.print());
+
+    render();
+  </script>
+</body>
+</html>
